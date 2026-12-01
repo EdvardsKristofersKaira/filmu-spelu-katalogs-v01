@@ -1,5 +1,6 @@
 # Filmu un spēļu katalogs v0.1 (B variants - Tkinter)
 import tkinter as tk
+from tkinter import messagebox
 
 katalogs = [
     {"nosaukums": "Interstellar", "tips": "Filma", "zanrs": "Sci-Fi", "vertejums": 9, "statuss": "Pabeigts"},
@@ -16,7 +17,7 @@ def atjaunot_sarakstu():
 
 def pievienot_ierakstu():
     n = ievade_nosaukums.get()
-    t = ievade_tips.get()
+    t = tips_var.get()
     z = ievade_zanrs.get()
     v = int(ievade_vertejums.get())
     s = ievade_statuss.get()
@@ -30,7 +31,7 @@ def pievienot_ierakstu():
     })
 
     ievade_nosaukums.delete(0, tk.END)
-    ievade_tips.delete(0, tk.END)
+    tips_var.set("Filma")
     ievade_zanrs.delete(0, tk.END)
     ievade_vertejums.delete(0, tk.END)
     ievade_statuss.delete(0, tk.END)
@@ -50,8 +51,9 @@ ievade_nosaukums = tk.Entry(logs)
 ievade_nosaukums.pack()
 
 tk.Label(logs, text="Tips (Filma/Spēle):").pack()
-ievade_tips = tk.Entry(logs)
-ievade_tips.pack()
+tips_var = tk.StringVar(value="Filma")   # Noklusējuma vērtība
+izvelne = tk.OptionMenu(logs, tips_var, "Filma", "Spēle") # Izveido izvēles menu, kurā var izvēlēties no vērtīobām "Filma" vai "Spēle"
+izvelne.pack()
 
 tk.Label(logs, text="Žanrs:").pack()
 ievade_zanrs = tk.Entry(logs)

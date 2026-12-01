@@ -3,8 +3,8 @@
 Vienkārša Python programma filmu un datorspēļu pierakstīšanai.
 
 ## Autors un variants
-- **Edvards Kristofers Kaira 11.B** 
-- **B - tkinter**
+ **Edvards Kristofers Kaira 11.B** 
+ **B - tkinter**
 
 ## Plānotie uzlabojumi
  Slitistiski izveidot lasāmāku katalogu. Pievienot žanru
