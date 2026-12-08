@@ -14,6 +14,16 @@ def atjaunot_sarakstu():
     for ieraksts in katalogs:
         teksts = f"{ieraksts['nosaukums']} ({ieraksts['tips']}) - {ieraksts['vertejums']}/10"
         saraksta_logs.insert(tk.END, teksts)
+    detalu_teksts.config(text="Izvēlies ierakstu, lai redzētu žanru un statusu")
+
+def radit_detalas(event):
+    izveletais = saraksta_logs.curselection()
+    if izveletais:
+        indekss = izveletais[0]
+        ieraksts = katalogs[indekss]
+        detalu_teksts.config(
+            text=f"Žanrs: {ieraksts['zanrs']} | Statuss: {ieraksts['statuss']}"
+        )
 
 def pievienot_ierakstu():
     n = ievade_nosaukums.get()
@@ -21,6 +31,18 @@ def pievienot_ierakstu():
     z = ievade_zanrs.get()
     v = int(ievade_vertejums.get())
     s = ievade_statuss.get()
+
+    if not n or not z:
+        messagebox.showwarning("Brīdinājums", "Lūdzu, aizpildi nosaukumu un žanru!")
+        return
+
+    try:
+        v = int(ievade_vertejums.get())
+        if not (0 <= v <= 10):
+            raise ValueError
+    except ValueError:
+        messagebox.showerror("Kļūda", "Vērtējumam jābūt veselam skaitlim no 0 līdz 10!")
+        return
 
     katalogs.append({
         "nosaukums": n,
@@ -37,6 +59,18 @@ def pievienot_ierakstu():
     ievade_statuss.delete(0, tk.END)
     atjaunot_sarakstu()
 
+def dzest_ierakstu():
+    izveletais = saraksta_logs.curselection()
+    if not izveletais:
+        messagebox.showinfo("Info", "Vispirms izvēlies ierakstu no saraksta!")
+        return
+
+    indekss = izveletais[0]
+    nosaukums = katalogs[indekss]["nosaukums"]
+    if messagebox.askyesno("Apstiprināt", f"Vai tiešām dzēst '{nosaukums}'?"):
+        katalogs.pop(indekss)
+        atjaunot_sarakstu()
+
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v0.1")
 logs.geometry("450x500")
@@ -45,6 +79,12 @@ tk.Label(logs, text="Mans katalogs").pack()
 
 saraksta_logs = tk.Listbox(logs, width=55, height=10)
 saraksta_logs.pack(pady=5)
+saraksta_logs.bind("<<ListboxSelect>>", radit_detalas)
+
+detalu_teksts = tk.Label(logs, text="Izvēlies ierakstu, lai redzētu žanru un statusu", fg="gray")
+detalu_teksts.pack(pady=5)
+
+tk.Button(logs, text="Dzēst izvēlēto", command=dzest_ierakstu).pack(pady=5)
 
 tk.Label(logs, text="Nosaukums:").pack()
 ievade_nosaukums = tk.Entry(logs)
