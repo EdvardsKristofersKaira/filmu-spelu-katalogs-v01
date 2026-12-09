@@ -73,7 +73,7 @@ def dzest_ierakstu():
 
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v0.1")
-logs.geometry("450x500")
+logs.geometry("450x600")
 
 tk.Label(logs, text="Mans katalogs").pack()
 
@@ -104,8 +104,9 @@ ievade_vertejums = tk.Entry(logs)
 ievade_vertejums.pack()
 
 tk.Label(logs, text="Statuss (Pabeigts/Plānots):").pack()
-ievade_statuss = tk.Entry(logs)
-ievade_statuss.pack()
+ievade_statuss = tk.StringVar(value="Plānots")
+izvelne_statuss = tk.OptionMenu(logs, ievade_statuss, "Pabeigts", "Plānots")
+izvelne_statuss.pack()
 
 tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=10)
 
