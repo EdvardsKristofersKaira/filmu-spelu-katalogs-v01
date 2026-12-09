@@ -1,6 +1,7 @@
 # Filmu un spēļu katalogs v0.1 (B variants - Tkinter)
 import tkinter as tk
 from tkinter import messagebox
+import random
 
 katalogs = [
     {"nosaukums": "Interstellar", "tips": "Filma", "zanrs": "Sci-Fi", "vertejums": 9, "statuss": "Pabeigts"},
@@ -29,7 +30,6 @@ def pievienot_ierakstu():
     n = ievade_nosaukums.get()
     t = tips_var.get()
     z = ievade_zanrs.get()
-    v = int(ievade_vertejums.get())
     s = ievade_statuss.get()
 
     if not n or not z:
@@ -56,7 +56,7 @@ def pievienot_ierakstu():
     tips_var.set("Filma")
     ievade_zanrs.delete(0, tk.END)
     ievade_vertejums.delete(0, tk.END)
-    ievade_statuss.delete(0, tk.END)
+    ievade_statuss.set("Plānots")
     atjaunot_sarakstu()
 
 def dzest_ierakstu():
@@ -71,6 +71,24 @@ def dzest_ierakstu():
         katalogs.pop(indekss)
         atjaunot_sarakstu()
 
+# Izfiltrē tikai ierakstus ar statusu "Plānots" un iesaka vienu nejaušu
+def ko_skatities_sodal():
+    planotie = []
+    for ieraksts in katalogs:
+        if ieraksts["statuss"] == "Plānots":
+            planotie.append(ieraksts)
+
+    saraksta_logs.delete(0, tk.END)  # Notīra saraksta logu
+
+    if len(planotie) == 0:
+        saraksta_logs.insert(tk.END, "Nav neviena plānota ieraksta!")
+        detalu_teksts.config(text="Pievieno jaunu ierakstu ar statusu 'Plānots'")
+    else:
+        izvele = random.choice(planotie)
+        teksts = f"{izvele['nosaukums']} ({izvele['tips']}) - {izvele['zanrs']}"
+        saraksta_logs.insert(tk.END, teksts)
+        detalu_teksts.config(text="Lai redzētu visu katalogu, spied 'Rādīt visus'")
+
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v0.1")
 logs.geometry("450x600")
@@ -84,7 +102,6 @@ saraksta_logs.bind("<<ListboxSelect>>", radit_detalas)
 detalu_teksts = tk.Label(logs, text="Izvēlies ierakstu, lai redzētu žanru un statusu", fg="gray")
 detalu_teksts.pack(pady=5)
 
-tk.Button(logs, text="Dzēst izvēlēto", command=dzest_ierakstu).pack(pady=5)
 
 tk.Label(logs, text="Nosaukums:").pack()
 ievade_nosaukums = tk.Entry(logs)
@@ -109,6 +126,11 @@ izvelne_statuss = tk.OptionMenu(logs, ievade_statuss, "Pabeigts", "Plānots")
 izvelne_statuss.pack()
 
 tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=10)
+
+tk.Button(logs, text="Dzēst izvēlēto", command=dzest_ierakstu).pack(pady=5)
+
+tk.Button(logs, text="Ko skatīties / spēlēt šovakar?", command=ko_skatities_sodal).pack(pady=5)  
+tk.Button(logs, text="Rādīt visus", command=atjaunot_sarakstu).pack(pady=5)
 
 atjaunot_sarakstu()
 logs.mainloop()
