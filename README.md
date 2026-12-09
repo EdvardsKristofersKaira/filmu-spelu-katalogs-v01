@@ -7,13 +7,13 @@ Vienkārša Python programma filmu un datorspēļu pierakstīšanai.
  **B - tkinter**
 
 ## Plānotie uzlabojumi
- Slitistiski izveidot lasāmāku katalogu. Pievienot žanru
+ Pievienot funkcijas “Ko skatīties / spēlēt šovakar?”, Meklēšana vai filtrēšana, Kataloga statistika un Dzēšana vai statusa maiņa
 
 ## Kā palaist?
 TODO: pievieno īsu lietotāja ceļvedi.
 
 ## MI rīku izmantošana
-TODO: norādi, kam izmantoji MI rīkus projekta gaitā.
+Tika izmantots Gemini datu izvadīšanai saraksta logā.
 
 ## Licence
 Nav norādīta.
