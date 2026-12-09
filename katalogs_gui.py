@@ -10,7 +10,11 @@ katalogs = [
     {"nosaukums": "Minecraft", "tips": "Spēle", "zanrs": "Sandbox", "vertejums": 8, "statuss": "Pabeigts"}
 ]
 
+rezims_visi = True
+
 def atjaunot_sarakstu():
+    global rezims_visi
+    rezims_visi = True
     saraksta_logs.delete(0, tk.END)
     for ieraksts in katalogs:
         teksts = f"{ieraksts['nosaukums']} ({ieraksts['tips']}) - {ieraksts['vertejums']}/10"
@@ -18,6 +22,8 @@ def atjaunot_sarakstu():
     detalu_teksts.config(text="Izvēlies ierakstu, lai redzētu žanru un statusu")
 
 def radit_detalas(event):
+    if not rezims_visi:
+        return 
     izveletais = saraksta_logs.curselection()
     if izveletais:
         indekss = izveletais[0]
@@ -60,6 +66,9 @@ def pievienot_ierakstu():
     atjaunot_sarakstu()
 
 def dzest_ierakstu():
+    if not rezims_visi:
+        messagebox.showinfo("Info", "Vispirms nospied 'Rādīt visus', lai dzēstu ierakstu!")
+        return
     izveletais = saraksta_logs.curselection()
     if not izveletais:
         messagebox.showinfo("Info", "Vispirms izvēlies ierakstu no saraksta!")
@@ -73,6 +82,8 @@ def dzest_ierakstu():
 
 # Izfiltrē tikai ierakstus ar statusu "Plānots" un iesaka vienu nejaušu
 def ko_skatities_sodal():
+    global rezims_visi
+    rezims_visi = False
     planotie = []
     for ieraksts in katalogs:
         if ieraksts["statuss"] == "Plānots":

@@ -13,7 +13,7 @@ Vienkārša Python programma filmu un datorspēļu pierakstīšanai.
 TODO: pievieno īsu lietotāja ceļvedi.
 
 ## MI rīku izmantošana
-Tika izmantots Gemini datu izvadīšanai saraksta logā.
+Tika izmantots Gemini datu izvadīšanai saraksta logā, kā arī nezināmu erroru izlabošanai. 
 
 ## Licence
 Nav norādīta.
