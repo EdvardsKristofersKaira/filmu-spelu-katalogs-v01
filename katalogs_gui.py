@@ -94,6 +94,7 @@ def ko_skatities_sodal():
     else:
         izvele = random.choice(planotie)
         redzamie_ieraksti = [izvele]
+        teksts = f"{izvele['nosaukums']} ({izvele['tips']}) - {izvele['vertejums']}/10"
         saraksta_logs.insert(tk.END, teksts)
         detalu_teksts.config(text="Lai redzētu visu katalogu, spied 'Rādīt visus'")
 
