@@ -14,7 +14,9 @@ redzamie_ieraksti = []
 
 def atjaunot_sarakstu():
     global redzamie_ieraksti
-    redzamie_ieraksti = list(katalogs)  # Tagad logā rādās viss katalogs
+    redzamie_ieraksti = list(katalogs)
+    meklesanas_tips_var.set("Visi")
+    ievade_meklesana.delete(0, tk.END)
     saraksta_logs.delete(0, tk.END)
     for ieraksts in redzamie_ieraksti:
         teksts = f"{ieraksts['nosaukums']} ({ieraksts['tips']}) - {ieraksts['vertejums']}/10"
@@ -31,9 +33,9 @@ def radit_detalas(event):
         )
 
 def pievienot_ierakstu():
-    n = ievade_nosaukums.get()
+    n = ievade_nosaukums.get().strip()
     t = tips_var.get()
-    z = ievade_zanrs.get()
+    z = ievade_zanrs.get().strip()
     s = ievade_statuss.get()
 
     if not n or not z:
@@ -74,10 +76,9 @@ def dzest_ierakstu():
     nosaukums = ieraksts["nosaukums"]
 
     if messagebox.askyesno("Apstiprināt", f"Vai tiešām dzēst '{nosaukums}'?"):
-        katalogs.remove(ieraksts)  # Izdzēš tieši šo ierakstu no galvenā kataloga
+        katalogs.remove(ieraksts)
         atjaunot_sarakstu()
 
-# Izfiltrē tikai ierakstus ar statusu "Plānots" un iesaka vienu nejaušu
 def ko_skatities_sodal():
     global redzamie_ieraksti
     redzamie_ieraksti = []
@@ -86,7 +87,7 @@ def ko_skatities_sodal():
         if ieraksts["statuss"] == "Plānots":
             planotie.append(ieraksts)
 
-    saraksta_logs.delete(0, tk.END)  # Notīra saraksta logu
+    saraksta_logs.delete(0, tk.END)
 
     if len(planotie) == 0:
         redzamie_ieraksti = []
@@ -98,25 +99,33 @@ def ko_skatities_sodal():
         saraksta_logs.insert(tk.END, teksts)
         detalu_teksts.config(text="Lai redzētu visu katalogu, spied 'Rādīt visus'")
 
-def meklet_ierakstus():
+def meklet_ierakstus(*args):
     global redzamie_ieraksti
     vaicajums = ievade_meklesana.get().strip().lower()
-    
-    if not vaicajums:
+    izveletais_tips = meklesanas_tips_var.get()
+
+    if not vaicajums and izveletais_tips == "Visi":
         atjaunot_sarakstu()
         return
 
     atrastie = []
     for ieraksts in katalogs:
-        if vaicajums in ieraksts["nosaukums"].lower() or vaicajums in ieraksts["zanrs"].lower():
+        atbilst_tekstam = (
+            not vaicajums
+            or vaicajums in ieraksts["nosaukums"].lower()
+            or vaicajums in ieraksts["zanrs"].lower()
+        )
+        atbilst_tipam = (izveletais_tips == "Visi" or ieraksts["tips"] == izveletais_tips)
+
+        if atbilst_tekstam and atbilst_tipam:
             atrastie.append(ieraksts)
 
-    redzamie_ieraksti = atrastie  # Saglabājam atrastos ierakstus, lai tos varētu apskatīt un izdzēst!
+    redzamie_ieraksti = atrastie
     saraksta_logs.delete(0, tk.END)
 
     if len(atrastie) == 0:
         saraksta_logs.insert(tk.END, "Nekas netika atrasts")
-        detalu_teksts.config(text="Mēģini citu atslēgvārdu vai spied 'Rādīt visus'")
+        detalu_teksts.config(text="Mēģini citu filtru vai spied 'Rādīt visus'")
     else:
         for ieraksts in atrastie:
             teksts = f"{ieraksts['nosaukums']} ({ieraksts['tips']}) - {ieraksts['vertejums']}/10"
@@ -125,9 +134,25 @@ def meklet_ierakstus():
 
 logs = tk.Tk()
 logs.title("Filmu un spēļu katalogs v0.1")
-logs.geometry("450x1000")
+logs.geometry("460x670")
 
-tk.Label(logs, text="Mans katalogs").pack()
+tk.Label(logs, text="Mans katalogs").pack(pady=(10, 5))
+
+meklesanas_ramis = tk.Frame(logs)
+meklesanas_ramis.pack(pady=5)
+
+ievade_meklesana = tk.Entry(meklesanas_ramis, width=18)
+ievade_meklesana.pack(side="left", padx=3)
+ievade_meklesana.bind("<Return>", meklet_ierakstus)
+
+meklesanas_tips_var = tk.StringVar(value="Visi")
+tk.OptionMenu(
+    meklesanas_ramis, meklesanas_tips_var, "Visi", "Filma", "Spēle",
+    command=meklet_ierakstus
+).pack(side="left", padx=3)
+
+tk.Button(meklesanas_ramis, text="Meklēt", command=meklet_ierakstus).pack(side="left", padx=2)
+tk.Button(meklesanas_ramis, text="Rādīt visus", command=atjaunot_sarakstu).pack(side="left", padx=2)
 
 saraksta_logs = tk.Listbox(logs, width=55, height=10)
 saraksta_logs.pack(pady=5)
@@ -136,14 +161,18 @@ saraksta_logs.bind("<<ListboxSelect>>", radit_detalas)
 detalu_teksts = tk.Label(logs, text="Izvēlies ierakstu, lai redzētu žanru un statusu", fg="gray")
 detalu_teksts.pack(pady=5)
 
+saraksta_pogas = tk.Frame(logs)
+saraksta_pogas.pack(pady=5)
+tk.Button(saraksta_pogas, text="Dzēst izvēlēto", command=dzest_ierakstu).pack(side="left", padx=5)
+tk.Button(saraksta_pogas, text="Ko skatīties / spēlēt šovakar?", command=ko_skatities_sodal).pack(side="left", padx=5)
 
-tk.Label(logs, text="Nosaukums:").pack()
+tk.Label(logs, text="Nosaukums:").pack(pady=(10, 0))
 ievade_nosaukums = tk.Entry(logs)
 ievade_nosaukums.pack()
 
 tk.Label(logs, text="Tips (Filma/Spēle):").pack()
-tips_var = tk.StringVar(value="Filma")   # Noklusējuma vērtība
-izvelne = tk.OptionMenu(logs, tips_var, "Filma", "Spēle") # Izveido izvēles menu, kurā var izvēlēties no vērtīobām "Filma" vai "Spēle"
+tips_var = tk.StringVar(value="Filma")
+izvelne = tk.OptionMenu(logs, tips_var, "Filma", "Spēle")
 izvelne.pack()
 
 tk.Label(logs, text="Žanrs:").pack()
@@ -159,17 +188,7 @@ ievade_statuss = tk.StringVar(value="Plānots")
 izvelne_statuss = tk.OptionMenu(logs, ievade_statuss, "Pabeigts", "Plānots")
 izvelne_statuss.pack()
 
-tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=10)
-
-tk.Button(logs, text="Dzēst izvēlēto", command=dzest_ierakstu).pack(pady=5)
-
-tk.Button(logs, text="Ko skatīties / spēlēt šovakar?", command=ko_skatities_sodal).pack(pady=5)  
-tk.Button(logs, text="Rādīt visus", command=atjaunot_sarakstu).pack(pady=5)
-
-tk.Label(logs, text="Meklēt (nosaukums vai žanrs):").pack()
-ievade_meklesana = tk.Entry(logs)
-ievade_meklesana.pack()
-tk.Button(logs, text="Meklēt", command=meklet_ierakstus).pack(pady=3)
+tk.Button(logs, text="Pievienot", command=pievienot_ierakstu).pack(pady=12)
 
 atjaunot_sarakstu()
 logs.mainloop()
